@@ -1,7 +1,7 @@
 {
-  "name": "secure-chat-app",
+  "name": "whatsweb",
   "version": "1.0.0",
-  "description": "A simple WhatsApp-style chat app with Socket.io",
+  "description": "WhatsApp clone using Express and Socket.io",
   "main": "server.js",
   "scripts": {
     "start": "node server.js"
