@@ -2,55 +2,57 @@
 
 const express = require('express');
 const http = require('http');
-const { Server } = require("socket.io");
+const { Server } = require('socket.io');
 
 const app = express();
 const server = http.createServer(app);
 const io = new Server(server);
 
-// This will store users by their device code
+// Store users by their device code
 const users = {};
 
-// Serve your index.html file
+// Serve your main HTML file
 app.get('/', (req, res) => {
   res.sendFile(__dirname + '/index.html');
 });
 
+// Handle Socket.io connections
 io.on('connection', (socket) => {
-  console.log('A user connected');
+  console.log('✅ A user connected');
 
-  // When a user provides their device code, store it
+  // Register user with their device code
   socket.on('register', (deviceCode) => {
-    console.log(`User registered with code: ${deviceCode}`);
-    users[deviceCode] = socket.id; // Map device code to the socket connection ID
-    socket.deviceCode = deviceCode; // Store the code on the socket for later
+    console.log(`📱 User registered with code: ${deviceCode}`);
+    users[deviceCode] = socket.id;
+    socket.deviceCode = deviceCode;
   });
 
-  // When a user sends a message
+  // Handle sending messages
   socket.on('sendMessage', (message) => {
-    console.log('Message received:', message);
+    console.log('💬 Message received:', message);
     const recipientSocketId = users[message.recipient];
 
     if (recipientSocketId) {
-      // If the recipient is online, send the message to them
       io.to(recipientSocketId).emit('receiveMessage', message);
-      console.log(`Message forwarded to ${message.recipient}`);
+      console.log(`📤 Message sent to ${message.recipient}`);
     } else {
-      // Handle offline user (optional, for a real app you'd store this in a database)
-      console.log(`User ${message.recipient} is offline.`);
+      console.log(`⚠️ User ${message.recipient} is offline`);
     }
   });
 
+  // Handle disconnection
   socket.on('disconnect', () => {
-    console.log(`User ${socket.deviceCode} disconnected`);
-    // Remove the user from our list when they disconnect
+    console.log(`❌ User ${socket.deviceCode || 'unknown'} disconnected`);
     if (socket.deviceCode) {
-        delete users[socket.deviceCode];
+      delete users[socket.deviceCode];
     }
   });
 });
 
-const PORT = 3000;
+// ✅ Use dynamic port for deployment or 3000 for local testing
+const PORT = process.env.PORT || 3000;
+
+// Start server
 server.listen(PORT, () => {
-  console.log(`🚀 Server is listening on http://localhost:${PORT}`);
+  console.log(`🚀 Server running on port ${PORT}`);
 });
