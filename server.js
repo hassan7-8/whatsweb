@@ -3,17 +3,21 @@
 const express = require('express');
 const http = require('http');
 const { Server } = require('socket.io');
+const path = require('path');
 
 const app = express();
 const server = http.createServer(app);
 const io = new Server(server);
+
+// ✅ Serve static files (like index.html, CSS, JS)
+app.use(express.static(__dirname));
 
 // Store users by their device code
 const users = {};
 
 // Serve your main HTML file
 app.get('/', (req, res) => {
-  res.sendFile(__dirname + '/index.html');
+  res.sendFile(path.join(__dirname, 'index.html'));
 });
 
 // Handle Socket.io connections
@@ -49,10 +53,10 @@ io.on('connection', (socket) => {
   });
 });
 
-// ✅ Use dynamic port for deployment or 3000 for local testing
+// ✅ Use Railway’s provided PORT or 3000 locally
 const PORT = process.env.PORT || 3000;
 
-// Start server
-server.listen(PORT, () => {
+// ✅ Bind to 0.0.0.0 (required for Railway)
+server.listen(PORT, '0.0.0.0', () => {
   console.log(`🚀 Server running on port ${PORT}`);
 });
